@@ -7,7 +7,19 @@ import { asset } from '../data/asset'
 // Hero slides. Each has its own colours, text, shop filter and three cut-out models
 // (images in /public/images/hero). Edit the text or swap models here.
 // ar = image width / height, so the three models in a slide stand at the same height.
+// A slide with `photo` shows one full photo on the right instead of cut-out models.
 const SLIDES = [
+  {
+    key: 'noor',
+    title: 'NOOR',
+    sub: 'Collection',
+    tagline: 'Live Now',
+    filter: 'butterfly',
+    theme: 'rack',
+    photo: 'rack',
+    photoAlt: 'Noor butterfly abayas in eight colours on a hanging rail',
+    models: [],
+  },
   {
     key: 'jilbab',
     title: 'JILBAB',
@@ -49,6 +61,7 @@ const SLIDES = [
   },
 ].map((s) => ({
   ...s,
+  photo: s.photo && asset(`/images/hero/${s.photo}.webp`),
   models: s.models.map((m) => ({ ...m, img: asset(`/images/hero/${m.img}.webp`), product: products.find((p) => p.id === m.id) })),
 }))
 
@@ -119,7 +132,7 @@ export default function Hero() {
         return (
           <div
             key={s.key}
-            className={`slide slide-${s.key} ${on ? 'on' : ''}`}
+            className={`slide slide-${s.key} ${s.photo ? 'is-photo' : 'is-trio'} ${on ? 'on' : ''}`}
             role="group"
             aria-roledescription="slide"
             aria-label={`${si + 1} of ${SLIDES.length}: ${s.title} ${s.sub}`}
@@ -153,6 +166,11 @@ export default function Hero() {
               </div>
             </div>
 
+            {s.photo && (
+              <button className="slide-photo" onClick={() => shop(s.filter)} aria-label={`Shop the ${s.title} ${s.sub}`}>
+                <img src={s.photo} alt={s.photoAlt} fetchPriority={si === 0 ? 'high' : 'auto'} />
+              </button>
+            )}
             <div className="slide-models">
               {s.models.map((m, i) => (
                 <button
@@ -165,7 +183,6 @@ export default function Hero() {
                   <img
                     src={m.img}
                     alt={`${m.product.name} in ${m.product.color}`}
-                    fetchPriority={si === 0 && i === 1 ? 'high' : 'auto'}
                   />
                   <span className="trio-tag">
                     <i style={{ background: m.product.hex }} />
