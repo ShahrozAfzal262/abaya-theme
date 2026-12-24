@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { products } from '../data/products'
 
 const StoreContext = createContext(null)
@@ -15,8 +15,27 @@ const load = (key, fallback) => {
   }
 }
 
-export const scrollToId = (id) =>
+// Pages: the home page, or one product at #/product/<id>. A hash route keeps it working on GitHub Pages.
+const PRODUCT_HASH = '#/product/'
+const parseRoute = () => {
+  const id = window.location.hash.startsWith(PRODUCT_HASH) ? window.location.hash.slice(PRODUCT_HASH.length) : null
+  return products.some((p) => p.id === id) ? { page: 'product', id } : { page: 'home', id: null }
+}
+const onProductPage = () => parseRoute().page === 'product'
+
+let homeScroll = 0 // where the home page was when a product was opened
+let pendingTarget = null // section to scroll to once the home page is back
+
+const goHome = (target = null) => {
+  pendingTarget = target
+  history.pushState(null, '', window.location.pathname + window.location.search)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
+export const scrollToId = (id) => {
+  if (onProductPage()) return goHome(id)
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => load('haya-cart', []))
@@ -24,13 +43,43 @@ export function StoreProvider({ children }) {
   const [promo, setPromo] = useState(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [activeProduct, setActiveProduct] = useState(null)
+  const [route, setRoute] = useState(parseRoute)
   const [toast, setToast] = useState(null)
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
 
   useEffect(() => localStorage.setItem('haya-cart', JSON.stringify(cart)), [cart])
   useEffect(() => localStorage.setItem('haya-wishlist', JSON.stringify(wishlist)), [wishlist])
+
+  useEffect(() => {
+    const sync = () => setRoute(parseRoute())
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => {
+      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('popstate', sync)
+    }
+  }, [])
+
+  // After a page change: product pages open at the top; home returns to where it was, or to a section.
+  const firstRoute = useRef(true)
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false
+      return
+    }
+    if (route.page === 'product') {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+    const target = pendingTarget
+    pendingTarget = null
+    requestAnimationFrame(() => {
+      const el = target && document.getElementById(target)
+      if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+      else window.scrollTo({ top: homeScroll, behavior: 'instant' })
+    })
+  }, [route.page, route.id])
 
   useEffect(() => {
     if (!toast) return
@@ -86,9 +135,24 @@ export function StoreProvider({ children }) {
 
   const openCheckout = () => {
     setCartOpen(false)
-    setActiveProduct(null)
     setCheckoutOpen(true)
   }
+
+  const openProduct = (product) => {
+    setCartOpen(false)
+    setCheckoutOpen(false)
+    const hash = PRODUCT_HASH + product.id
+    if (onProductPage()) {
+      // Switching colour or picking a similar item: Back still returns to the home page.
+      history.replaceState(null, '', hash)
+      setRoute(parseRoute())
+    } else {
+      homeScroll = window.scrollY
+      window.location.hash = hash
+    }
+  }
+
+  const activeProduct = route.page === 'product' ? products.find((p) => p.id === route.id) : null
 
   const value = {
     lines, count, subtotal, discount, shipping, total, promo,
@@ -96,7 +160,7 @@ export function StoreProvider({ children }) {
     wishlist, toggleWish,
     cartOpen, setCartOpen,
     checkoutOpen, setCheckoutOpen, openCheckout,
-    activeProduct, openProduct: setActiveProduct, closeProduct: () => setActiveProduct(null),
+    activeProduct, openProduct, closeProduct: () => goHome(),
     toast, showToast,
     filter, setFilter, query, setQuery,
   }

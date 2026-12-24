@@ -11,7 +11,7 @@ const LINKS = [
 ]
 
 export default function Navbar() {
-  const { count, wishlist, setCartOpen, query, setQuery, setFilter } = useStore()
+  const { count, wishlist, setCartOpen, query, setQuery, setFilter, activeProduct } = useStore()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -25,8 +25,10 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Highlight the link of the section currently on screen.
+  // Highlight the link of the section currently on screen (none on a product page).
+  const onProduct = !!activeProduct
   useEffect(() => {
+    if (onProduct) return
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
@@ -36,7 +38,7 @@ export default function Navbar() {
       if (el) io.observe(el)
     })
     return () => io.disconnect()
-  }, [])
+  }, [onProduct])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -68,7 +70,7 @@ export default function Navbar() {
   const links = (
     <>
       {LINKS.map((l) => (
-        <a key={l.id} href={`#${l.id}`} className={active === l.id ? 'active' : ''} onClick={(e) => go(e, l.id)}>
+        <a key={l.id} href={`#${l.id}`} className={!onProduct && active === l.id ? 'active' : ''} onClick={(e) => go(e, l.id)}>
           {l.label}
         </a>
       ))}
