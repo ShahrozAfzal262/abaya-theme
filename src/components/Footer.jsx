@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { scrollToId, useStore } from '../context/StoreContext'
 import Icon from './Icon'
+import LogoMark from './LogoMark'
 
 // Replace these with your real store details.
 const CONTACT = {
@@ -36,7 +37,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div>
           <a href="#home" className="logo" onClick={(e) => { e.preventDefault(); scrollToId('home') }}>
-            <span className="logo-mark">A</span>
+            <LogoMark />
             ABAYA
           </a>
           <p className="footer-about">

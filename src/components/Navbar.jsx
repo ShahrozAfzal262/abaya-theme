@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { scrollToId, useStore } from '../context/StoreContext'
 import Icon from './Icon'
+import LogoMark from './LogoMark'
 
 const LINKS = [
   { id: 'home', label: 'Home' },
@@ -82,7 +83,7 @@ export default function Navbar() {
       <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="container nav-inner">
           <a href="#home" className="logo" onClick={(e) => go(e, 'home')}>
-            <span className="logo-mark">A</span>
+            <LogoMark />
             ABAYA
           </a>
 
