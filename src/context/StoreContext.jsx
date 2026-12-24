@@ -15,15 +15,20 @@ const load = (key, fallback) => {
   }
 }
 
-// Pages: the home page, or one product at #/product/<id>. A hash route keeps it working on GitHub Pages.
+// Pages: home, all products at #/products, or one product at #/product/<id>.
+// Hash routes keep every page working on GitHub Pages.
 const PRODUCT_HASH = '#/product/'
+const PRODUCTS_HASH = '#/products'
 const parseRoute = () => {
-  const id = window.location.hash.startsWith(PRODUCT_HASH) ? window.location.hash.slice(PRODUCT_HASH.length) : null
+  const hash = window.location.hash
+  if (hash === PRODUCTS_HASH) return { page: 'products', id: null }
+  const id = hash.startsWith(PRODUCT_HASH) ? hash.slice(PRODUCT_HASH.length) : null
   return products.some((p) => p.id === id) ? { page: 'product', id } : { page: 'home', id: null }
 }
-const onProductPage = () => parseRoute().page === 'product'
+const offHome = () => parseRoute().page !== 'home'
 
-let homeScroll = 0 // where the home page was when a product was opened
+// Where each list page was scrolled to when a product was opened, so Back returns to the same spot.
+const savedScroll = { home: 0, products: 0 }
 let pendingTarget = null // section to scroll to once the home page is back
 
 const goHome = (target = null) => {
@@ -33,7 +38,7 @@ const goHome = (target = null) => {
 }
 
 export const scrollToId = (id) => {
-  if (onProductPage()) return goHome(id)
+  if (offHome()) return goHome(id)
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
@@ -61,7 +66,8 @@ export function StoreProvider({ children }) {
     }
   }, [])
 
-  // After a page change: product pages open at the top; home returns to where it was, or to a section.
+  // After a page change: product pages open at the top; list pages return to where they were,
+  // or home jumps to the section that was asked for.
   const firstRoute = useRef(true)
   useEffect(() => {
     if (firstRoute.current) {
@@ -77,7 +83,7 @@ export function StoreProvider({ children }) {
     requestAnimationFrame(() => {
       const el = target && document.getElementById(target)
       if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
-      else window.scrollTo({ top: homeScroll, behavior: 'instant' })
+      else window.scrollTo({ top: savedScroll[route.page] ?? 0, behavior: 'instant' })
     })
   }, [route.page, route.id])
 
@@ -142,17 +148,28 @@ export function StoreProvider({ children }) {
     setCartOpen(false)
     setCheckoutOpen(false)
     const hash = PRODUCT_HASH + product.id
-    if (onProductPage()) {
-      // Switching colour or picking a similar item: Back still returns to the home page.
+    const from = parseRoute().page
+    if (from === 'product') {
+      // Switching colour or picking a similar item: Back still returns to the list it came from.
       history.replaceState(null, '', hash)
       setRoute(parseRoute())
     } else {
-      homeScroll = window.scrollY
+      savedScroll[from] = window.scrollY
       window.location.hash = hash
     }
   }
 
-  const activeProduct = route.page === 'product' ? products.find((p) => p.id === route.id) : null
+  // The all-products page, always opened at the top (Back from a product keeps its place).
+  const openProducts = (nextFilter) => {
+    setCartOpen(false)
+    if (nextFilter) setFilter(nextFilter)
+    savedScroll.products = 0
+    if (parseRoute().page === 'products') window.scrollTo({ top: 0, behavior: 'smooth' })
+    else window.location.hash = PRODUCTS_HASH
+  }
+
+  const page = route.page
+  const activeProduct = page === 'product' ? products.find((p) => p.id === route.id) : null
 
   const value = {
     lines, count, subtotal, discount, shipping, total, promo,
@@ -160,7 +177,7 @@ export function StoreProvider({ children }) {
     wishlist, toggleWish,
     cartOpen, setCartOpen,
     checkoutOpen, setCheckoutOpen, openCheckout,
-    activeProduct, openProduct, closeProduct: () => goHome(),
+    page, activeProduct, openProduct, openProducts, closeProduct: () => goHome(),
     toast, showToast,
     filter, setFilter, query, setQuery,
   }

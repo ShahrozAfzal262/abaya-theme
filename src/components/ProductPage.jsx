@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DEFAULT_SIZE, SAMPLE_REVIEWS, SIZES, familyOf, formatPrice, products } from '../data/products'
-import { FREE_SHIPPING_FROM, scrollToId, useStore } from '../context/StoreContext'
+import { FREE_SHIPPING_FROM, useStore } from '../context/StoreContext'
 import Icon from './Icon'
 import ProductCard from './ProductCard'
 import Reveal from './Reveal'
@@ -23,7 +23,7 @@ const Stars = ({ value, size = 14 }) => (
 )
 
 export default function ProductPage({ product }) {
-  const { addToCart, openCheckout, openProduct, closeProduct, wishlist, toggleWish, setFilter } = useStore()
+  const { addToCart, openCheckout, openProduct, openProducts, closeProduct, wishlist, toggleWish } = useStore()
   const [img, setImg] = useState(0)
   const [size, setSize] = useState(DEFAULT_SIZE)
   const [qty, setQty] = useState(1)
@@ -60,10 +60,7 @@ export default function ProductPage({ product }) {
     addToCart(product, size, qty)
     openCheckout()
   }
-  const toCollection = () => {
-    setFilter(product.category)
-    scrollToId('shop')
-  }
+
   const onZoom = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
     setZoom(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`)
@@ -75,9 +72,9 @@ export default function ProductPage({ product }) {
         <nav className="crumbs" aria-label="Breadcrumb">
           <button onClick={closeProduct}>Home</button>
           <Icon name="right" size={14} />
-          <button onClick={() => scrollToId('shop')}>Shop</button>
+          <button onClick={() => openProducts('all')}>Products</button>
           <Icon name="right" size={14} />
-          <button onClick={toCollection}>{product.collection}</button>
+          <button onClick={() => openProducts(product.category)}>{product.collection}</button>
           <Icon name="right" size={14} />
           <span aria-current="page">{product.color}</span>
         </nav>

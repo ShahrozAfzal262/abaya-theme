@@ -1576,6 +1576,75 @@ button.dot:hover {
   color: #f5a623;
 }
 
+/* ---------- Products page (all products) ---------- */
+.plp {
+  padding: 108px 0 60px;
+  animation: fadeUp 0.6s var(--ease);
+}
+.plp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.plp-count {
+  color: var(--muted);
+  margin-top: 8px;
+}
+.plp-sort {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.plp-sort select {
+  appearance: none;
+  height: 46px;
+  padding: 0 42px 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-s);
+}
+.plp-sort svg {
+  position: absolute;
+  right: 16px;
+  pointer-events: none;
+  color: var(--ink);
+}
+.plp-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 28px 0 32px;
+  padding: 14px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow-s);
+}
+.plp-colours {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plp-colours .swatch {
+  width: 32px;
+  height: 32px;
+}
+.plp-clear {
+  margin-left: 6px;
+  font-size: 14px;
+}
+
 /* ---------- Product page ---------- */
 .pdp {
   padding: 108px 0 40px;

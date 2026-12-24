@@ -6,13 +6,14 @@ import LogoMark from './LogoMark'
 const LINKS = [
   { id: 'home', label: 'Home' },
   { id: 'collections', label: 'Collections' },
+  { id: 'products', label: 'Products', page: true }, // its own page, not a home section
   { id: 'shop', label: 'Shop' },
   { id: 'offers', label: 'Offers' },
   { id: 'contact', label: 'Contact' },
 ]
 
 export default function Navbar() {
-  const { count, wishlist, setCartOpen, query, setQuery, setFilter, activeProduct } = useStore()
+  const { count, wishlist, setCartOpen, query, setQuery, page, openProducts } = useStore()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -26,10 +27,11 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Highlight the link of the section currently on screen (none on a product page).
-  const onProduct = !!activeProduct
+  // Highlight the link of the section on screen; on other pages, that page's link (if any).
+  const onHome = page === 'home'
+  const current = onHome ? active : page
   useEffect(() => {
-    if (onProduct) return
+    if (!onHome) return
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
@@ -39,7 +41,7 @@ export default function Navbar() {
       if (el) io.observe(el)
     })
     return () => io.disconnect()
-  }, [onProduct])
+  }, [onHome])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -48,30 +50,35 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  const go = (e, id) => {
+  const go = (e, link) => {
     e.preventDefault()
     setMenuOpen(false)
-    scrollToId(id)
+    if (link.page) openProducts('all')
+    else scrollToId(link.id)
   }
 
+  // Search results show on the Products page, which filters as you type.
   const toggleSearch = () => {
     if (searchOpen && query) {
-      scrollToId('shop')
+      openProducts()
       return
     }
     setSearchOpen((o) => !o)
     setTimeout(() => searchRef.current?.focus(), 50)
   }
 
-  const showWishlist = () => {
-    setFilter('wishlist')
-    scrollToId('shop')
-  }
+  const showWishlist = () => openProducts('wishlist')
 
   const links = (
     <>
       {LINKS.map((l) => (
-        <a key={l.id} href={`#${l.id}`} className={!onProduct && active === l.id ? 'active' : ''} onClick={(e) => go(e, l.id)}>
+        <a
+          key={l.id}
+          href={l.page ? '#/products' : `#${l.id}`}
+          className={current === l.id ? 'active' : ''}
+          aria-current={current === l.id ? 'page' : undefined}
+          onClick={(e) => go(e, l)}
+        >
           {l.label}
         </a>
       ))}
@@ -82,7 +89,7 @@ export default function Navbar() {
     <>
       <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="container nav-inner">
-          <a href="#home" className="logo" onClick={(e) => go(e, 'home')}>
+          <a href="#home" className="logo" onClick={(e) => go(e, LINKS[0])}>
             <LogoMark />
             ABAYA
           </a>
@@ -101,7 +108,7 @@ export default function Navbar() {
                 value={query}
                 placeholder="Search abayas, colours…"
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && scrollToId('shop')}
+                onKeyDown={(e) => e.key === 'Enter' && openProducts()}
                 tabIndex={searchOpen ? 0 : -1}
                 aria-label="Search products"
               />
