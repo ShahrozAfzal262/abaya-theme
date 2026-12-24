@@ -17,7 +17,7 @@ const SLIDES = [
     filter: 'butterfly',
     theme: 'rack',
     photo: 'rack',
-    photoAlt: 'Noor butterfly abayas in eight colours on a hanging rail',
+    photoAlt: 'Noor butterfly abayas in maroon and mint on hanging rails',
     models: [],
   },
   {
