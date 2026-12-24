@@ -10,17 +10,6 @@ import { asset } from '../data/asset'
 // A slide with `photo` shows one full photo on the right instead of cut-out models.
 const SLIDES = [
   {
-    key: 'noor',
-    title: 'NOOR',
-    sub: 'Collection',
-    tagline: 'Live Now',
-    filter: 'butterfly',
-    theme: 'rack',
-    photo: 'rack',
-    photoAlt: 'Noor butterfly abayas in maroon and mint on hanging rails',
-    models: [],
-  },
-  {
     key: 'jilbab',
     title: 'JILBAB',
     sub: 'Collection',
